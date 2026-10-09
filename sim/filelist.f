@@ -1,0 +1,15 @@
+-i ../tb/agents/ahb
+-i ../tb/agents/apb
+-i ../tb/env
+-i ../tb/seq
+-i ../tb/tests
+
+../rtl/cmsdk_ahb_to_apb.v
+../tb/if/ahb_if.sv
+../tb/if/apb_if.sv
+../tb/agents/ahb/ahb_agent_pkg.sv
+../tb/agents/apb/apb_agent_pkg.sv
+../tb/env/bridge_env_pkg.sv
+../tb/seq/bridge_seq_pkg.sv
+../tb/tests/bridge_test_pkg.sv
+../tb/top/tb_top.sv

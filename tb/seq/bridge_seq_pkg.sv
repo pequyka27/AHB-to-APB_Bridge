@@ -1,0 +1,10 @@
+package bridge_seq_pkg;
+    import uvm_pkg::*;
+    import ahb_agent_pkg::*;
+    import apb_agent_pkg::*;
+
+    `include "uvm_macros.svh"
+
+    
+
+endpackage

@@ -1,0 +1,1 @@
+-L "uvm" "work.tb_top" -s "bridge_dummy_check" 

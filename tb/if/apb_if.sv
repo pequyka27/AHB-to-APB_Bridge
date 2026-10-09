@@ -1,4 +1,4 @@
-interface apb_if (input HCLK, HRESETn);
+interface apb_if #(parameter int ADDRWIDTH = 16) (input HCLK, HRESETn);
   logic                 PCLKEN;   // APB clock enable signal
                                         // APB Output
   logic [ADDRWIDTH-1:0] PADDR;    // APB Address
@@ -30,7 +30,7 @@ interface apb_if (input HCLK, HRESETn);
     input PADDR, PENABLE, PWRITE, PSTRB, PPROT, PWDATA, PSEL, APBACTIVE, PCLKEN, PRDATA, PREADY, PSLVERR;
   endclocking
 
-  modport DRV (clocking DRV, input HRESETn);
-  modport MON (clocking MON, input HRESETn);
+  modport DRIVER (clocking DRV, input HRESETn);
+  modport MONITOR (clocking MON, input HRESETn);
 
 endinterface //apb_if
