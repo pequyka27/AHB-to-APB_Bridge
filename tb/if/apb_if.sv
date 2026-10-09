@@ -1,19 +1,36 @@
-interface apb_interface;
-  input  wire                 PCLKEN;   // APB clock enable signal
+interface apb_if (input HCLK, HRESETn);
+  logic                 PCLKEN;   // APB clock enable signal
                                         // APB Output
-  output wire [ADDRWIDTH-1:0] PADDR;    // APB Address
-  output wire                 PENABLE;  // APB Enable
-  output wire                 PWRITE;   // APB Write
-  output wire           [3:0] PSTRB;    // APB Byte Strobe
-  output wire           [2:0] PPROT;    // APB Prot
-  output wire          [31:0] PWDATA;   // APB write data
-  output wire                 PSEL;     // APB Select
+  logic [ADDRWIDTH-1:0] PADDR;    // APB Address
+  logic                 PENABLE;  // APB Enable
+  logic                 PWRITE;   // APB Write
+  logic           [3:0] PSTRB;    // APB Byte Strobe
+  logic           [2:0] PPROT;    // APB Prot
+  logic          [31:0] PWDATA;   // APB write data
+  logic                 PSEL;     // APB Select
 
-  output wire                 APBACTIVE;// APB bus is active;for clock gating
+  logic                 APBACTIVE;// APB bus is active;for clock gating
                                         // of APB bus
 
                                         // APB Input
-  input  wire          [31:0] PRDATA;   // Read data for each APB slave
-  input  wire                 PREADY;   // Ready for each APB slave
-  input  wire                 PSLVERR;  // Error state for each APB slave
-endinterface //apb_interface
+  logic          [31:0] PRDATA;   // Read data for each APB slave
+  logic                 PREADY;   // Ready for each APB slave
+  logic                 PSLVERR;  // Error state for each APB slave
+
+  clocking DRV @(posedge HCLK);
+    default input #1step output #1ns;
+
+    input PCLKEN, PADDR, PENABLE, PWRITE, PSTRB, PPROT, PWDATA, PSEL, APBACTIVE;
+    output PRDATA, PREADY, PSLVERR;
+  endclocking
+
+  clocking MON @(posedge HCLK);
+    default input #1step;
+
+    input PADDR, PENABLE, PWRITE, PSTRB, PPROT, PWDATA, PSEL, APBACTIVE, PCLKEN, PRDATA, PREADY, PSLVERR;
+  endclocking
+
+  modport DRV (clocking DRV, input HRESETn);
+  modport MON (clocking MON, input HRESETn);
+
+endinterface //apb_if
