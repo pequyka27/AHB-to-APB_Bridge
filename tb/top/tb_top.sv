@@ -59,14 +59,24 @@ cmsdk_ahb_to_apb #(
 );
 
 initial begin
-    HCLK=0;
     forever begin
         #5 HCLK=~HCLK;
     end
 end
 
 initial begin
+    
+end
+
+initial begin
+    HCLK=0;
     HRESETn=0;
+    pif.PCLKEN=0;
+
+    hif.HSEL=0;
+    hif.HREADY=0;
+    pif.PREADY=0;
+
     repeat(2) @(negedge HCLK);
     HRESETn=1;
 end

@@ -4,6 +4,8 @@
 class dummy_test extends uvm_test;
     `uvm_component_utils(dummy_test)
 
+    bridge_env env;
+
     function new (string name= "dummy_test", uvm_component parent= null);
         super.new(name, parent);
     endfunction
@@ -11,12 +13,16 @@ class dummy_test extends uvm_test;
     virtual function void build_phase(uvm_phase phase);
         super.build_phase(phase);
 
+        env= bridge_env::type_id::create("env", this);
+
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
         super.connect_phase(phase);
 
     endfunction
+    
+
 
     virtual function void end_of_elaboration_phase(uvm_phase phase);
         super.end_of_elaboration_phase(phase);

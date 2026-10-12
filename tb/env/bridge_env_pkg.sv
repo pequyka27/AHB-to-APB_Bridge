@@ -6,4 +6,5 @@ package bridge_env_pkg;
     `include "uvm_macros.svh"
 
     `include "bridge_env_config.sv"
+    `include "bridge_env.sv"
 endpackage
