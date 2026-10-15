@@ -12,9 +12,9 @@ Time Resolution for simulation is 1ps
 Compiling package work.bridge_env_pkg
 Compiling package uvm.uvm_pkg
 Compiling package std.std
-Compiling package work.bridge_test_pkg
 Compiling package work.ahb_agent_pkg
 Compiling package work.apb_agent_pkg
+Compiling package work.bridge_test_pkg
 Compiling package work.bridge_seq_pkg
 Compiling module work.apb_if_default
 Compiling module work.ahb_if_default
