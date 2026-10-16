@@ -1,0 +1,35 @@
+# Simulator and HDL tool output
+/work/
+/sim/build/
+/sim/xsim.dir/
+*.log
+*.jou
+*.pb
+*.wdb
+*.vcd
+*.fst
+*.vpd
+*.fsdb
+*.qdb
+*.qpg
+*.qtl
+*.rlx
+*.sdb
+*.psdb
+
+# Temporary files and document build intermediates
+/tmp/
+*.aux
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+
+# Editor and OS files
+.vs/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
