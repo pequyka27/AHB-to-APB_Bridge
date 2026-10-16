@@ -3,12 +3,7 @@ INFO: [VRFC 10-311] analyzing module cmsdk_ahb_to_apb
 INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/if/ahb_if.sv" into library work
 INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/if/apb_if.sv" into library work
 INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/agents/ahb/ahb_agent_pkg.sv" into library work
-WARNING: [VRFC 10-3609] overwriting previous definition of package 'ahb_agent_pkg' [D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/agents/ahb/ahb_agent_pkg.sv:1]
-WARNING: [VRFC 10-3669] re-analyze package 'bridge_env_pkg' since package 'ahb_agent_pkg' is overwritten or removed [D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/env/bridge_env_pkg.sv:1]
-WARNING: [VRFC 10-3669] re-analyze package 'ahb_agent_pkg' since package 'bridge_env_pkg' is overwritten or removed [D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/agents/ahb/ahb_agent_pkg.sv:1]
 INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/agents/apb/apb_agent_pkg.sv" into library work
-WARNING: [VRFC 10-3609] overwriting previous definition of package 'apb_agent_pkg' [D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/agents/apb/apb_agent_pkg.sv:1]
-WARNING: [VRFC 10-3669] re-analyze package 'apb_agent_pkg' since package 'bridge_env_pkg' is overwritten or removed [D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/agents/apb/apb_agent_pkg.sv:1]
 INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/env/bridge_env_pkg.sv" into library work
 INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/seq/bridge_seq_pkg.sv" into library work
 INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/project/VLSI/Projects/phases/phase3-ahb-apb-bridge/ahb-apb-bridge-uvm/tb/tests/bridge_test_pkg.sv" into library work

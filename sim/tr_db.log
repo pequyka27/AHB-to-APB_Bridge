@@ -1,0 +1,4 @@
+  CREATE_STREAM @0 {NAME:hseq T:Transactions SCOPE:uvm_test_top.env.ahb.sqr STREAM:774}
+  CREATE_STREAM @0 {NAME:pseq T:Transactions SCOPE:uvm_test_top.env.apb.sqr STREAM:1101}
+  CREATE_STREAM @0 {NAME:hseq T:Transactions SCOPE:uvm_test_top.env.ahb.sqr STREAM:774}
+  CREATE_STREAM @0 {NAME:pseq T:Transactions SCOPE:uvm_test_top.env.apb.sqr STREAM:1109}
