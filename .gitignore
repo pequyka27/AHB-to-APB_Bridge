@@ -19,6 +19,8 @@
 
 # Temporary files and document build intermediates
 /tmp/
+/output/
+/docs/
 *.aux
 *.fdb_latexmk
 *.fls
