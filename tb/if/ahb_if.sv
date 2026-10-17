@@ -8,24 +8,24 @@ interface ahb_if #(parameter int ADDRWIDTH = 16) (input HCLK, HRESETn);
   logic                 HREADY;   // Transfer phase done
   logic          [31:0] HWDATA;   // Write data
 
-  logic                  HREADYOUT;// Device ready
+  logic                 HREADYOUT;// Device ready
   logic          [31:0] HRDATA;   // Read data output
   logic                 HRESP;    // Device response
 
-  clocking DRV @(posedge HCLK);
+  clocking drv_cb @(posedge HCLK);
     default input #1step output #1ns;
     
     input HREADYOUT, HRDATA, HRESP;
     output HSEL, HADDR, HTRANS, HSIZE, HPROT, HWRITE, HREADY, HWDATA; 
   endclocking
 
-  clocking MON @(posedge HCLK);
+  clocking mon_cb @(posedge HCLK);
     default input #1step;
 
     input HREADYOUT, HRDATA, HRESP, HSEL, HADDR, HTRANS, HSIZE, HPROT, HWRITE, HREADY, HWDATA; 
   endclocking
 
-  modport DRIVER (clocking DRV, input HRESETn);
-  modport MONITOR (clocking MON, input HRESETn);
+  modport DRIVER (clocking drv_cb, input HRESETn);
+  modport MONITOR (clocking mon_cb, input HRESETn);
 
 endinterface //ahb_if

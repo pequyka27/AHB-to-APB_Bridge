@@ -3,6 +3,7 @@
 import uvm_pkg::*;
 `include "uvm_macros.svh"
 
+import bridge_config_pkg::*;
 import bridge_test_pkg::*;
 import bridge_env_pkg::*;
 
@@ -23,7 +24,7 @@ ahb_if #(ADDRWIDTH) hif  (
     .HRESETn(HRESETn)
 );
 
-bridge_env_config cfg;
+bridge_config cfg;
 
 
 cmsdk_ahb_to_apb #(
@@ -68,30 +69,28 @@ initial begin
     
 end
 
+assign hif.HREADY= hif.HREADYOUT;
 initial begin
     HCLK=0;
     HRESETn=0;
-    pif.PCLKEN=0;
-
-    hif.HSEL=0;
-    hif.HREADY=0;
-    pif.PREADY=0;
+    
+    pif.PCLKEN=1;
 
     repeat(2) @(negedge HCLK);
     HRESETn=1;
 end
 
 initial begin
-    cfg= bridge_env_config::type_id::create("cfg");
+    cfg= bridge_config::type_id::create("cfg");
     cfg.ADDRWIDTH = ADDRWIDTH;
     cfg.REGISTER_RDATA = REGISTER_RDATA;
     cfg.REGISTER_WDATA = REGISTER_WDATA;
 
     uvm_config_db #(virtual ahb_if #(ADDRWIDTH))::set(null, "*", "ahb_if", hif);
     uvm_config_db #(virtual apb_if #(ADDRWIDTH))::set(null, "*", "apb_if", pif);
-    uvm_config_db #(bridge_env_config)::set(null, "*", "cfg", cfg);
+    uvm_config_db #(bridge_config)::set(null, "*", "cfg", cfg);
 
-    run_test("dummy_test");
+    run_test("rand_test");
 end
 
 initial begin

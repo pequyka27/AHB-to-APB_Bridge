@@ -5,6 +5,7 @@ package bridge_seq_pkg;
 
     `include "uvm_macros.svh"
 
-    
+    `include "base_vseq.sv"
+    `include "rand_vseq.sv"
 
 endpackage

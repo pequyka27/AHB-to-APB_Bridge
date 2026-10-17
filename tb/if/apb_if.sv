@@ -17,20 +17,20 @@ interface apb_if #(parameter int ADDRWIDTH = 16) (input HCLK, HRESETn);
   logic                 PREADY;   // Ready for each APB slave
   logic                 PSLVERR;  // Error state for each APB slave
 
-  clocking DRV @(posedge HCLK);
+  clocking drv_cb @(posedge HCLK);
     default input #1step output #1ns;
 
     input PCLKEN, PADDR, PENABLE, PWRITE, PSTRB, PPROT, PWDATA, PSEL, APBACTIVE;
     output PRDATA, PREADY, PSLVERR;
   endclocking
 
-  clocking MON @(posedge HCLK);
+  clocking mon_cb @(posedge HCLK);
     default input #1step;
 
     input PADDR, PENABLE, PWRITE, PSTRB, PPROT, PWDATA, PSEL, APBACTIVE, PCLKEN, PRDATA, PREADY, PSLVERR;
   endclocking
 
-  modport DRIVER (clocking DRV, input HRESETn);
-  modport MONITOR (clocking MON, input HRESETn);
+  modport DRIVER (clocking drv_cb, input HRESETn);
+  modport MONITOR (clocking mon_cb, input HRESETn);
 
 endinterface //apb_if

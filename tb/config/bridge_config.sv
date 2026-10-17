@@ -1,8 +1,8 @@
-`ifndef BRIDGE_ENV_CONFIG_SV
-`define BRIDGE_ENV_CONFIG_SV
+`ifndef BRIDGE_CONFIG_SV
+`define BRIDGE_CONFIG_SV
 
-class bridge_env_config extends uvm_object;
-    `uvm_object_utils(bridge_env_config)
+class bridge_config extends uvm_object;
+    `uvm_object_utils(bridge_config)
 
     int unsigned ADDRWIDTH = 16;
     bit REGISTER_RDATA = 1;
@@ -11,7 +11,7 @@ class bridge_env_config extends uvm_object;
     uvm_active_passive_enum is_active_ahb = UVM_ACTIVE;
     uvm_active_passive_enum is_active_apb = UVM_ACTIVE;
 
-    function new (string name= "bridge_env_config");
+    function new (string name= "bridge_config");
         super.new(name);
     endfunction
 
