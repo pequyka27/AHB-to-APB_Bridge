@@ -18,7 +18,6 @@ class apb_seq_item extends uvm_sequence_item;
     logic               [2:0]   PPROT;    // APB Prot
     logic               [31:0]  PWDATA;   // APB write data
     logic                       PSEL;     // APB Select
-    logic                       APBACTIVE;// APB bus is active;for clock gating
 
     constraint c_delay {DELAY inside {[0:5]};}
 

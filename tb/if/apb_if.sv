@@ -18,7 +18,7 @@ interface apb_if #(parameter int ADDRWIDTH = 16) (input HCLK, HRESETn);
   logic                 PSLVERR;  // Error state for each APB slave
 
   clocking drv_cb @(posedge HCLK);
-    default input #1step output #1ns;
+    default input #1step output #0ns;
 
     input PCLKEN, PADDR, PENABLE, PWRITE, PSTRB, PPROT, PWDATA, PSEL, APBACTIVE;
     output PRDATA, PREADY, PSLVERR;

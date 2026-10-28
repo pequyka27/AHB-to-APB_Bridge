@@ -6,9 +6,9 @@
 -i ../tb/tests
 
 ../rtl/cmsdk_ahb_to_apb.v
+../tb/config/bridge_config_pkg.sv
 ../tb/if/ahb_if.sv
 ../tb/if/apb_if.sv
-../tb/config/bridge_config_pkg.sv
 ../tb/agents/ahb/ahb_agent_pkg.sv
 ../tb/agents/apb/apb_agent_pkg.sv
 ../tb/env/bridge_env_pkg.sv

@@ -5,8 +5,10 @@
 class ahb_driver extends uvm_driver #(ahb_seq_item);
     `uvm_component_utils(ahb_driver);
 
-    virtual ahb_if vif;
-    bridge_config cfg;
+    bridge_config_pkg cfg;
+    
+    virtual ahb_if #(cfg.ADDRWIDTH).DRIVER  vif;
+    
     
     int unsigned received_cnt;
 

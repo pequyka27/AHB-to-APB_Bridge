@@ -8,9 +8,9 @@ import bridge_test_pkg::*;
 import bridge_env_pkg::*;
 
 module tb_top ();
-    parameter     ADDRWIDTH = 16;
-    parameter     REGISTER_RDATA = 1;
-    parameter     REGISTER_WDATA = 0;
+    localparam  ADDRWIDTH = bridge_config_pkg::ADDRWIDTH;
+    localparam  REGISTER_RDATA = bridge_config_pkg::REGISTER_RDATA;
+    localparam  REGISTER_WDATA = bridge_config_pkg::REGISTER_WDATA;
 
     logic HCLK, HRESETn;
 
@@ -24,8 +24,7 @@ ahb_if #(ADDRWIDTH) hif  (
     .HRESETn(HRESETn)
 );
 
-bridge_config cfg;
-
+env_config cfg;
 
 cmsdk_ahb_to_apb #(
     .ADDRWIDTH(ADDRWIDTH),
@@ -81,14 +80,14 @@ initial begin
 end
 
 initial begin
-    cfg= bridge_config::type_id::create("cfg");
-    cfg.ADDRWIDTH = ADDRWIDTH;
-    cfg.REGISTER_RDATA = REGISTER_RDATA;
-    cfg.REGISTER_WDATA = REGISTER_WDATA;
+    cfg= env_config::type_id::create("cfg");
+    cfg.is_active_apb= ACTIVE;
+    cfg.is_active_ahb= ACTIVE;
+    
 
-    uvm_config_db #(virtual ahb_if #(ADDRWIDTH))::set(null, "*", "ahb_if", hif);
-    uvm_config_db #(virtual apb_if #(ADDRWIDTH))::set(null, "*", "apb_if", pif);
-    uvm_config_db #(bridge_config)::set(null, "*", "cfg", cfg);
+    uvm_config_db #(apb_agent_pkg::apb_vif_t)::set(null, "*", "apb_if", pif);
+    uvm_config_db #(ahb_agent_pkg::ahb_vif_t)::set(null, "*", "ahb_if", hif);
+    uvm_config_db #(env_config)::set(null, "*", "cfg", cfg);
 
     run_test("rand_test");
 end
