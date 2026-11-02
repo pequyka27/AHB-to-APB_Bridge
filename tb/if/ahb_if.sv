@@ -13,10 +13,10 @@ interface ahb_if #(parameter int ADDRWIDTH = 16) (input HCLK, HRESETn);
   logic                 HRESP;    // Device response
 
   clocking drv_cb @(posedge HCLK);
-    default input #1step output #1ns;
+    default input #1step output #0ns;
     
-    input HREADYOUT, HRDATA, HRESP;
-    output HSEL, HADDR, HTRANS, HSIZE, HPROT, HWRITE, HREADY, HWDATA; 
+    input HREADYOUT, HRDATA, HRESP, HREADY;
+    output HSEL, HADDR, HTRANS, HSIZE, HPROT, HWRITE, HWDATA; 
   endclocking
 
   clocking mon_cb @(posedge HCLK);

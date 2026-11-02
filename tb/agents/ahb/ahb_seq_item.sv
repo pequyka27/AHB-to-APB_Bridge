@@ -16,6 +16,23 @@ class ahb_seq_item extends uvm_sequence_item;
     function new (string name= "ahb_seq_item");
         super.new(name);
     endfunction
+
+    virtual function void do_copy(uvm_object rhs);
+        ahb_seq_item rhs_;
+        super.do_copy(rhs);
+
+        if (!$cast(rhs_,rhs))
+            `uvm_fatal("COPY","Cannot cast to ahb_seq_item")
+
+        this.HADDR= rhs.HADDR;
+        this.HTRANS= rhs.HTRANS;
+        this.HSIZE= rhs.HSIZE;
+        this.HPROT= rhs.HPROT;
+        this.HWRITE= rhs.HWRITE;
+        this.HWDATA= rhs.HWDATA;
+        this.HRDATA= rhs.HRDATA;
+        this.HRESP= rhs.HRESP;
+    endfunction
         
 endclass
 

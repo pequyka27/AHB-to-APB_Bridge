@@ -55,6 +55,7 @@ class apb_driver extends uvm_driver #(apb_seq_item);
 
         vif.drv_cb.PSLVERR<= item.PSLVERR;
         if (!vif.drv_cb.PWRITE) begin
+            //
             vif.drv_cb.PRDATA<= item.PRDATA;
         end 
 

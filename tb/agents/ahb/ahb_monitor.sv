@@ -1,11 +1,15 @@
+`ifndef AHB_MONITOR
+`define AHB_MONITOR
+
 class ahb_monitor extends uvm_monitor;
     `uvm_component_utils(ahb_monitor)
 
-    uvm_analysic_port #(ahb_seq_item) port;
-    bridge_config_pkg cfg;
+    uvm_analysis_port #(ahb_seq_item) port;
 
-    virtual ahb_if #(cfg.ADDRWIDTH).MONITOR vif;
-    
+    ahb_vif_t vif;
+    ahb_seq_item item;
+    ahb_seq_item prev_item;
+
 
     function new(string name= "ahb_monitor", uvm_component parent= null);
         super.new(name, parent);
@@ -15,48 +19,39 @@ class ahb_monitor extends uvm_monitor;
         super.build_phase(phase);
 
         port= new("port",this);
+        prev_item= ahb_seq_item::type_id::create("prev_item");
 
-        if (!uvm_config_db #(virtual ahb_if)::get(this, "", "ahb_if", vif))
-            `uvm_fatal("VIF", {"Virtual interface not found at", get_full_name()});        
+        if (!uvm_config_db #(ahb_vif_t)::get(this, "", "ahb_if", vif))
+            `uvm_fatal("VIF", "AHB interface not found");        
     endfunction
 
-    task run_phase();
-        logic pending=0;
+    task run_phase(uvm_phase phase);
+        forever begin 
+            do begin
+                @(vif.mon_cb);
+            end while (vif.mon_cb.HREADY!==1'b1);
+            //start curr addr stage
+            item= apb_seq_item::type_id::create("item");
 
-        forever begin
-            ahb_seq_item item;
-            @(vif.mon_cb);
+            //get prev control & addr 
+            item.do_copy(prev_item);
+            //curr data
+            item.HRESP= vif.mon_cb.HRESP;
+            if (vif.mon_cb.HWRITE===1'b1)
+                item.HWDATA= vif.mon_cb.HWDATA;
+            else 
+                item.HRDATA= vif.mon_cb.HRDATA;
 
-            if (!vif.HRESET) begin
-                pending=0;
-                continue;
-            end
-
-            item= ahb_seq_item::type_id::create("item");
-
-            if (vif.mon_cb.HREADY===1'b1) begin
-
-                if (pending) begin
-                    item.HRDATA<= vif.mon_cb.HRDATA;
-                    item.HRESP<= vif.mon_cb.HRESP;
-                end
-
-                if (~pending && HREADYOUT) begin
-                    item.HADDR<= vif.mon_cb.HADDR;
-                    item.HWRITE<= vif.mon_cb.HWRITE;
-                end
-
-            end
-
-            
-            
-
-            
+            //current control & addr signal 
+            prev_item.HADDR= vif.mon_cb.HADDR;
+            prev_item.HTRANS= vif.mon_cb.HTRANS;
+            prev_item.HSIZE= vif.mon_cb.HSIZE;
+            prev_item.HPROT= vif.mon_cb.HPROT;
+            prev_item.HWRITE= vif.mon_cb.HWRITE;
 
             port.write(item);
         end
     endtask
-
-
-
 endclass
+
+`endif

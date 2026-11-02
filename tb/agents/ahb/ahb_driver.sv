@@ -5,11 +5,10 @@
 class ahb_driver extends uvm_driver #(ahb_seq_item);
     `uvm_component_utils(ahb_driver);
 
-    bridge_config_pkg cfg;
-    
-    virtual ahb_if #(cfg.ADDRWIDTH).DRIVER  vif;
-    
-    
+    ahb_vif_t vif;
+    ahb_seq_item addr_item;
+    ahb_seq_item data_item;
+
     int unsigned received_cnt;
 
     function new(string name= "ahb_driver", uvm_component parent= null);
@@ -21,43 +20,75 @@ class ahb_driver extends uvm_driver #(ahb_seq_item);
 
         received_cnt=0;
 
-        if (!uvm_config_db #(virtual ahb_if)::get(this, "", "ahb_if", vif))
-            `uvm_fatal("VIF", {"Virtual interface not found at", get_full_name()});        
+        if (!uvm_config_db #(ahb_vif_t)::get(this, "", "ahb_if", vif))
+            `uvm_fatal("VIF", "AHB interface not found");        
     endfunction
 
     task run_phase (uvm_phase phase);
+        reset();
         forever begin
-            ahb_seq_item item;
+            wait(vif.HRESETn===1'b1);
+            
+            fork
+                begin
+                    @(vif.drv_cb);
 
-            wait(vif.HRESETn);
+                    if (vif.drv_cb.HREADY===1'b1) begin
+                        seq_item_port.try_next_item(addr_item);
 
-            seq_item_port.get_next_item(item);
-            drive_item(item);
-            seq_item_port.item_done();
+                        drive_item(addr_item);
+                        
+                    end
+                end
+                begin
+                    wait(vif.HRESETn!==1'b1);
+                end
+            join_any
+            disable fork;
+            
+            if (vif.HRESETn!==1'b1)
+                reset();
         end
     endtask
 
-    
-    task drive_item (ahb_seq_item item);
-        @(vif.drv_cb);
+    task drive_item (ahb_seq_item addr_item);
+        if (addr_item!=null) begin
+            vif.drv_cb.HSEL<= 1'b1;
+            vif.drv_cb.HTRANS<= AHB_NONSEQ;
+            vif.drv_cb.HPROT<= addr_item.HPROT;
+            vif.drv_cb.HWRITE<= addr_item.HWRITE;
+            vif.drv_cb.HADDR<= addr_item.HADDR;
+            vif.drv_cb.HSIZE<= addr_item.HSIZE;
 
-        vif.drv_cb.HSEL<= 1'b1;
-        vif.drv_cb.HTRANS<= item.HTRANS;
-        vif.drv_cb.HADDR<= item.HADDR;
-        vif.drv_cb.HSIZE<= item.HSIZE;
-        vif.drv_cb.HPROT<= item.HPROT;
-        vif.drv_cb.HWRITE<= item.HWRITE;
+            if (data_item!=null && data_item.HWRITE) begin
+                vif.drv_cb.HWDATA<= data_item.HWDATA;
+            end 
 
-        @(vif.drv_cb);
-        
+            data_item= addr_item;
+            this.addr_item= null;
+
+            seq_item_port.item_done();
+            received_cnt++;
+        end else begin
+            vif.drv_cb.HTRANS<= AHB_IDLE; 
+            
+            if (data_item!=null && data_item.HWRITE) begin
+                vif.drv_cb.HWDATA<= data_item.HWDATA;
+            end 
+        end
+    endtask
+
+    task reset();
         vif.drv_cb.HSEL<= 1'b0;
         vif.drv_cb.HTRANS<= AHB_IDLE;
-        vif.drv_cb.HWDATA<= item.HWDATA;
-        do begin
-            @(vif.drv_cb);
-        end while (vif.drv_cb.HREADYOUT !== 1'b1);
-        
-        received_cnt++;
+        vif.drv_cb.HPROT<= 4'b0000;
+        vif.drv_cb.HWRITE<= 1'b0;
+        vif.drv_cb.HADDR<= 16'h00;
+        vif.drv_cb.HSIZE<= 2'b00;
+        vif.drv_cb.HWDATA<=32'h0000;
+
+        this.addr_item= null;
+        this.data_item= null;
     endtask
 
 endclass
