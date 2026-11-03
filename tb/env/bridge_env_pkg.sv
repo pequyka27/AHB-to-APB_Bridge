@@ -6,5 +6,8 @@ package bridge_env_pkg;
 
     `include "uvm_macros.svh"
 
+    `include "bridge_predictor.sv"
+    `include "bridge_comparator.sv"
+    `include "bridge_scoreboard.sv"
     `include "bridge_env.sv"
 endpackage

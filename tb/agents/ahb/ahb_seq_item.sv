@@ -36,6 +36,23 @@ class ahb_seq_item extends uvm_sequence_item;
         this.HRDATA= rhs_.HRDATA;
         this.HRESP= rhs_.HRESP;
     endfunction
+
+    virtual function logic do_compare(uvm_object rhs, uvm_comparer comparer);
+        ahb_seq_item rhs_;
+
+        if (!$cast(rhs_,rhs))
+            return 1'b0;
+
+        return (super.do_compare(rhs, comparer) &&
+                this.HADDR=== rhs_.HADDR &&
+                this.HTRANS=== rhs_.HTRANS &&
+                this.HSIZE=== rhs_.HSIZE &&
+                this.HPROT=== rhs_.HPROT &&
+                this.HWRITE=== rhs_.HWRITE &&
+                this.HWDATA=== rhs_.HWDATA &&
+                this.HRDATA=== rhs_.HRDATA &&
+                this.HRESP=== rhs_.HRESP);
+    endfunction
         
 endclass
 

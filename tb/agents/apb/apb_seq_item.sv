@@ -24,6 +24,27 @@ class apb_seq_item extends uvm_sequence_item;
     function new (string name= "apb_seq_item");
         super.new(name);
     endfunction
+
+    virtual function logic do_compare(uvm_object rhs, uvm_comparer comparer);
+        apb_seq_item rhs_;
+
+        if (!$cast(rhs_,rhs))
+            return 1'b0;
+
+        return (super.do_compare(rhs, comparer) &&
+                this.PRDATA=== rhs_.PRDATA &&
+                this.PSLVERR=== rhs_.PSLVERR &&
+                this.DELAY=== rhs_.DELAY &&
+                this.PREADY=== rhs_.PREADY &&
+                this.PCLKEN=== rhs_.PCLKEN &&
+                this.PADDR=== rhs_.PADDR &&
+                this.PENABLE=== rhs_.PENABLE &&
+                this.PWRITE=== rhs_.PWRITE &&
+                this.PSTRB=== rhs_.PSTRB &&
+                this.PPROT=== rhs_.PPROT &&
+                this.PWDATA=== rhs_.PWDATA &&
+                this.PSEL===rhs_.PSEL);
+    endfunction
         
 endclass
 
