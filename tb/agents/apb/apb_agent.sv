@@ -25,7 +25,7 @@ class apb_agent extends uvm_agent;
         
 
         mon= apb_monitor::type_id::create("mon",this);
-        if (cfg.active==UVM_ACTIVE) begin
+        if (cfg.is_active==UVM_ACTIVE) begin
             drv= apb_driver::type_id::create("drv", this);
             sqr= apb_sequencer::type_id::create("sqr", this);
         end
@@ -36,7 +36,7 @@ class apb_agent extends uvm_agent;
 
         port=mon.port;
 
-        if (cfg.active==UVM_ACTIVE)
+        if (cfg.is_active==UVM_ACTIVE)
             drv.seq_item_port.connect(sqr.seq_item_export);
 
     endfunction

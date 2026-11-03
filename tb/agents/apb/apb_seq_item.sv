@@ -11,7 +11,7 @@ class apb_seq_item extends uvm_sequence_item;
     logic                       PREADY;   // Ready for each APB slave
     logic                       PCLKEN;   // APB clock enable signal
                                             
-    logic               [15:0]  PADDR;    // APB Address
+    logic               [ADDRWIDTH-1:0]  PADDR;    // APB Address
     logic                       PENABLE;  // APB Enable
     logic                       PWRITE;   // APB Write
     logic               [3:0]   PSTRB;    // APB Byte Strobe

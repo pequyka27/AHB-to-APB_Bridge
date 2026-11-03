@@ -1,4 +1,4 @@
-package apb_agent_pkg;
+package ahb_agent_pkg;
     import uvm_pkg::*;
     import bridge_config_pkg::*;
     `include "uvm_macros.svh"
@@ -8,13 +8,13 @@ package apb_agent_pkg;
     localparam logic[1:0] AHB_NONSEQ= 2'b10;
     localparam logic[1:0] AHB_SEQ= 2'b11;
 
-    typedef virtual apb_if #(ADDRWIDTH) apb_vif_t;
+    typedef virtual ahb_if #(ADDRWIDTH) ahb_vif_t;
 
-    `include "apb_seq_item.sv"
-    `include "apb_sequence.sv"
-    `include "apb_sequencer.sv"
-    `include "apb_driver.sv"
-    `include "apb_monitor.sv"
-    `include "apb_agent.sv"
+    `include "ahb_seq_item.sv"
+    `include "ahb_sequence.sv"
+    `include "ahb_sequencer.sv"
+    `include "ahb_driver.sv"
+    `include "ahb_monitor.sv"
+    `include "ahb_agent.sv"
     
 endpackage

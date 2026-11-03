@@ -4,9 +4,6 @@
 class env_config extends uvm_object;
     `uvm_object_utils(env_config)
 
-    uvm_active_passive_enum is_active_ahb = UVM_ACTIVE;
-    uvm_active_passive_enum is_active_apb = UVM_ACTIVE;
-
     agent_config apb_agent_config;
     agent_config ahb_agent_config;
 

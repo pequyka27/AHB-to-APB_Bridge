@@ -17,16 +17,16 @@ class bridge_env extends uvm_env;
         super.build_phase(phase);
 
         if (!uvm_config_db #(env_config)::get(this, "", "cfg", cfg))
-            `uvm_fatal("CONFIG", {"Environment config not found at", get_full_name()});
+            `uvm_fatal("CONFIG", "Environment config not found");
 
-        if (cfg.apb_agent_config!=null) begin
-            cfg.apb_agent_config.is_active= cfg.is_active_apb;
-            uvm_config_db #(agent_config)::get(this, "apb*", "cfg", cfg.apb_agent_config);
-        end 
-        if (cfg.ahb_agent_config!=null) begin
-            cfg.ahb_agent_config.is_active= cfg.is_active_ahb;
-            uvm_config_db #(agent_config)::get(this, "ahb*", "cfg", cfg.ahb_agent_config);
-        end
+        if (cfg==null)  
+            `uvm_fatal("CONFIG", "Environment config is null");
+
+        if (cfg.apb_agent_config==null || cfg.ahb_agent_config==null)  
+            `uvm_fatal("CONFIG", "Agent config is null");
+            
+        uvm_config_db #(agent_config)::set(this, "apb", "cfg", cfg.apb_agent_config);
+        uvm_config_db #(agent_config)::set(this, "ahb", "cfg", cfg.ahb_agent_config);
 
         ahb= ahb_agent::type_id::create("ahb",this);
         apb= apb_agent::type_id::create("apb",this);        

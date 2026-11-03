@@ -26,7 +26,8 @@ class apb_monitor extends uvm_monitor;
         forever begin 
             do begin
                 @(vif.mon_cb);
-            end while (!(vif.mon_cb.PCLKEN===1'b1 &&
+            end while (!(vif.HRESETn===1'b1 &&
+                         vif.mon_cb.PCLKEN===1'b1 &&
                          vif.mon_cb.PSEL===1'b1 &&
                          vif.mon_cb.PENABLE===1'b1 && 
                          vif.mon_cb.PREADY===1'b1));

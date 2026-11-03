@@ -1,19 +1,19 @@
-`ifndef APB_AGENT_SV
-`define APB_AGENT_SV
+`ifndef AHB_AGENT_SV
+`define AHB_AGENT_SV
 
-class apb_agent extends uvm_agent;
-    `uvm_component_utils(apb_agent);
+class ahb_agent extends uvm_agent;
+    `uvm_component_utils(ahb_agent);
 
-    uvm_analysis_port #(apb_seq_item) port;
+    uvm_analysis_port #(ahb_seq_item) port;
 
     agent_config cfg;
     
-    apb_sequencer sqr;
-    apb_driver drv;
-    apb_monitor mon;
+    ahb_sequencer sqr;
+    ahb_driver drv;
+    ahb_monitor mon;
     
 
-    function new (string name= "apb_agent", uvm_component parent= null);
+    function new (string name= "ahb_agent", uvm_component parent= null);
         super.new(name, parent);
     endfunction
 
@@ -24,10 +24,10 @@ class apb_agent extends uvm_agent;
             `uvm_fatal("CONFIG", {"Agent config not found at", get_full_name()});
         
 
-        mon= apb_monitor::type_id::create("mon",this);
-        if (cfg.active==UVM_ACTIVE) begin
-            drv= apb_driver::type_id::create("drv", this);
-            sqr= apb_sequencer::type_id::create("sqr", this);
+        mon= ahb_monitor::type_id::create("mon",this);
+        if (cfg.is_active==UVM_ACTIVE) begin
+            drv= ahb_driver::type_id::create("drv", this);
+            sqr= ahb_sequencer::type_id::create("sqr", this);
         end
     endfunction
 
@@ -36,7 +36,7 @@ class apb_agent extends uvm_agent;
 
         port=mon.port;
 
-        if (cfg.active==UVM_ACTIVE)
+        if (cfg.is_active==UVM_ACTIVE)
             drv.seq_item_port.connect(sqr.seq_item_export);
 
     endfunction
