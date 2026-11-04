@@ -37,7 +37,7 @@ class ahb_seq_item extends uvm_sequence_item;
         this.HRESP= rhs_.HRESP;
     endfunction
 
-    virtual function logic do_compare(uvm_object rhs, uvm_comparer comparer);
+    virtual function bit do_compare(uvm_object rhs, uvm_comparer comparer);
         ahb_seq_item rhs_;
 
         if (!$cast(rhs_,rhs))

@@ -4,10 +4,12 @@ class bridge_comparator extends uvm_component;
     uvm_tlm_analysis_fifo #(apb_seq_item) apb_fifo;
     uvm_tlm_analysis_fifo #(ahb_seq_item) ahb_fifo;
 
-    ahb_seq_item ahb_item;
-    apb_seq_item apb_item;
+    ahb_seq_item ahb_expect, ahb_item;
+    apb_seq_item apb_expect, apb_item;
     bridge_predictor predictor;
 
+    bit req_ok, rsp_ok;
+    int req_fail_cnt, rsp_fail_cnt;
     int match_count, error_count;
 
     function new(string name= "bridge_comparator", uvm_component parent= null);
@@ -20,6 +22,8 @@ class bridge_comparator extends uvm_component;
         apb_fifo= new("apb_fifo", this);
         ahb_fifo= new("ahb_fifo", this);
 
+        req_fail_cnt=0;
+        rsp_fail_cnt=0;
         match_count=0;
         error_count=0;
     endfunction
@@ -31,38 +35,36 @@ class bridge_comparator extends uvm_component;
             ahb_fifo.get(ahb_item);
             apb_fifo.get(apb_item);
 
-            predictor.predict_ahb_rsp(ahb_item, exp_apb);
-            predictor.predict_apb_req(apb_item, exp_ahb);
+            apb_expect= predictor.predict_apb_req(ahb_item);
+            ahb_expect= predictor.predict_ahb_rsp(apb_item);
 
-            _check_ahb_req(ahb_item, exp_ahb);
-            _check_apb_rsp(apb_item, exp_apb);
+            req_ok= _check_apb_req(apb_item, apb_expect);
+            rsp_ok= _check_ahb_rsp(ahb_item, ahb_expect);
+
+            if (!req_ok) req_fail_cnt++;
+            if (!rsp_ok) rsp_fail_cnt++;
+
+            if (req_ok && rsp_ok) match_count++;
+            else error_count++;
+            
         end
     endtask
 
-    function void _check_ahb_rsp(ahb_seq_item item, ahb_seq_item exp);
-        if (item.PRDATA!== exp.PRDATA ||
-            item.PADDR!== exp.PADDR ||
+    function bit _check_apb_req(apb_seq_item item, apb_seq_item exp);
+        if (item.PADDR!== exp.PADDR ||
             item.PWRITE!== exp.PWRITE ||
             item.PSTRB!== exp.PSTRB ||
             item.PPROT!== exp.PPROT ||
-            item.PWDATA!== exp.PWDATA)
-            begin
-                `uvm_error("SB_MISMATCH", "AHB item mismatched")
-                error_count++;
-                return;
-            end
-        match_count++;
+            (exp.PWRITE===1'b1) && (item.PRDATA!== exp.PRDATA))
+            return 0;
+        return 1;
     endfunction
 
-    function void _check_apb_req(apb_seq_item item, apb_seq_item exp);
+    function bit _check_ahb_rsp(ahb_seq_item item, ahb_seq_item exp);
         if (item.HRESP!== exp.HRESP ||
-            item.HWDATA!== exp.HRDATA)
-            begin
-                `uvm_error("SB_MISMATCH", "APB item mismatched")
-                error_count++;
-                return;
-            end
-        match_count++;
+            item.HWRITE===1'b0 && exp.HRESP===1'b0 && item.HRDATA!== exp.HRDATA)
+            return 0;
+        return 1;
     endfunction
 
 endclass

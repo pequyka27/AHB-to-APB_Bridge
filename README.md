@@ -45,3 +45,6 @@ From this directory:
 ```
 
 This checks all four registration settings and the optional test slave independently. It does not simulate clock ratios, connect a testbench or run UVM.
+
+
+xvlog -sv -L uvm -f filelist.f; xelab tb_top -debug typical -s top_sim -L uvm; xsim top_sim -runall

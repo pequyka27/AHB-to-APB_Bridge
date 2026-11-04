@@ -25,7 +25,7 @@ class apb_seq_item extends uvm_sequence_item;
         super.new(name);
     endfunction
 
-    virtual function logic do_compare(uvm_object rhs, uvm_comparer comparer);
+    virtual function bit do_compare(uvm_object rhs, uvm_comparer comparer);
         apb_seq_item rhs_;
 
         if (!$cast(rhs_,rhs))

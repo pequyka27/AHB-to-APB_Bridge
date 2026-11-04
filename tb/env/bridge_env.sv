@@ -38,8 +38,8 @@ class bridge_env extends uvm_env;
     virtual function void connect_phase (uvm_phase phase);
         super.connect_phase (phase);
 
-        ahp.port.connect(sb.ahb_export);
-        abp.port.connect(sb.abb_export);
+        ahb.port.connect(sb.ahb_export);
+        apb.port.connect(sb.apb_export);
     endfunction
 
 endclass

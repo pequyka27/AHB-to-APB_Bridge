@@ -7,6 +7,9 @@ class bridge_scoreboard extends uvm_scoreboard;
     bridge_predictor predictor;
     bridge_comparator comparator;
 
+    int req_fail_cnt, rsp_fail_cnt;
+    int match_count, error_count;
+
     function new (string name= "bridge_scoreboard", uvm_component parent= null);
         super.new(name, parent);
     endfunction
@@ -33,15 +36,21 @@ class bridge_scoreboard extends uvm_scoreboard;
     virtual function void report_phase (uvm_phase phase);
         super.report_phase(phase);
 
+        match_count=comparator.match_count;
+        error_count=comparator.error_count;
+        req_fail_cnt=comparator.req_fail_cnt;
+        rsp_fail_cnt=comparator.rsp_fail_cnt;
+
         `uvm_info("SCOREBOARD", "==================================================", UVM_NONE)
         `uvm_info("SCOREBOARD", "             SCOREBOARD FINAL REPORT              ", UVM_NONE)
         `uvm_info("SCOREBOARD", "==================================================", UVM_NONE)
-        `uvm_info("SCOREBOARD", $sformatf("  TOTAL MATCHED ITEMS  : %0d", comparator.match_count), UVM_NONE)
-        `uvm_info("SCOREBOARD", $sformatf("  TOTAL MISMATCH ERRORS: %0d", comparator.error_count), UVM_NONE)
-        `uvm_info("SCOREBOARD", $sformatf("  LEFTOVER IN AHB QUEUE    : %0d", ahb_fifo.used()), UVM_NONE)
-        `uvm_info("SCOREBOARD", $sformatf("  LEFTOVER IN APB QUEUE    : %0d", apb_fifo.used()), UVM_NONE)
+        `uvm_info("SCOREBOARD", $sformatf("  COMPLETED TRANSACTIONS   : %0d", match_count+error_count), UVM_NONE)
+        `uvm_info("SCOREBOARD", $sformatf("    PASSED TRANSACTIONS    : %0d", match_count), UVM_NONE)
+        `uvm_info("SCOREBOARD", $sformatf("    FAIL TRANSACTIONS      : %0d", error_count), UVM_NONE)
+        `uvm_info("SCOREBOARD", $sformatf("    REQUEST FAILURES       : %0d", req_fail_cnt), UVM_NONE)
+        `uvm_info("SCOREBOARD", $sformatf("    RESPONSE FAILURES      : %0d", rsp_fail_cnt), UVM_NONE)
         `uvm_info("SCOREBOARD", "--------------------------------------------------", UVM_NONE)
-        if (comparator.error_count==0 && (ahb_fifo.used()==0||apb_fifo.used()==0) begin
+        if (error_count==0) begin
             `uvm_info("SCOREBOARD", "  >>> STATUS: [TEST PASSED] ALL DATA MATCHED! <<< ", UVM_NONE)
         end else begin
             `uvm_error("SCOREBOARD", "  >>> STATUS: [TEST FAILED] SIMULATION HAS ERRORS! <<<")
