@@ -60,10 +60,6 @@ initial begin
     end
 end
 
-initial begin
-    
-end
-
 assign hif.HREADY= hif.HREADYOUT;
 initial begin
     HCLK=0;

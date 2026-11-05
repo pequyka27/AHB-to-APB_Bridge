@@ -35,12 +35,12 @@ class rand_test extends base_test;
                 vseq.start(null);
                 `uvm_info(get_type_name(), "rand vseq finished!", UVM_MEDIUM)
             end
-            begin: timeout
+            begin
                 #(TIMEOUT);
                 `uvm_fatal("TIMEOUT","Item transfer did not finish")
             end
         join_any
-        disable timeout;
+        disable fork;
 
         if (env.ahb.drv.received_cnt!==vseq.hseq.NUM_TX) 
             `uvm_error("FAIL", "Mismatch in number of items driver received and sequence sent in AHB")

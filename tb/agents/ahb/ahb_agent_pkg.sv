@@ -11,7 +11,8 @@ package ahb_agent_pkg;
     typedef virtual ahb_if #(ADDRWIDTH) ahb_vif_t;
 
     `include "ahb_seq_item.sv"
-    `include "ahb_sequence.sv"
+    `include "seq/ahb_base_seq.sv"
+    `include "seq/ahb_byte_lane_seq.sv"
     `include "ahb_sequencer.sv"
     `include "ahb_driver.sv"
     `include "ahb_monitor.sv"
