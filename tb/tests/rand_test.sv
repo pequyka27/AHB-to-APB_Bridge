@@ -41,11 +41,6 @@ class rand_test extends base_test;
             end
         join_any
         disable fork;
-
-        if (env.ahb.drv.received_cnt!==vseq.hseq.NUM_TX) 
-            `uvm_error("FAIL", "Mismatch in number of items driver received and sequence sent in AHB")
-        if (env.apb.drv.received_cnt!==vseq.pseq.NUM_TX)
-            `uvm_error("FAIL", "Mismatch in number of items driver received and sequence sent in APB")
         
         #100ns;
         phase.drop_objection(this);

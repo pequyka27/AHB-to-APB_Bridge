@@ -8,6 +8,7 @@ class bridge_comparator extends uvm_component;
     apb_seq_item apb_expect, apb_item;
     bridge_predictor predictor;
 
+    int ahb_item_cnt, apb_item_cnt;
     bit req_ok, rsp_ok;
     int req_fail_cnt, rsp_fail_cnt;
     int match_count, error_count;
@@ -22,6 +23,8 @@ class bridge_comparator extends uvm_component;
         apb_fifo= new("apb_fifo", this);
         ahb_fifo= new("ahb_fifo", this);
 
+        apb_item_cnt=0;
+        ahb_item_cnt=0;
         req_fail_cnt=0;
         rsp_fail_cnt=0;
         match_count=0;
@@ -33,7 +36,9 @@ class bridge_comparator extends uvm_component;
 
         forever begin
             ahb_fifo.get(ahb_item);
+            ahb_item_cnt++;
             apb_fifo.get(apb_item);
+            apb_item_cnt++;
 
             apb_expect= predictor.predict_apb_req(ahb_item);
             ahb_expect= predictor.predict_ahb_rsp(apb_item);
@@ -41,9 +46,15 @@ class bridge_comparator extends uvm_component;
             req_ok= _check_apb_req(apb_item, apb_expect);
             rsp_ok= _check_ahb_rsp(ahb_item, ahb_expect);
 
-            if (!req_ok) req_fail_cnt++;
-            if (!rsp_ok) rsp_fail_cnt++;
-
+            if (!req_ok) begin
+                req_fail_cnt++;
+                `uvm_error("SB_MISMATCH", $sformatf("APB Request Mismatch!\nEXP: %s\nACT: %s", apb_expect.sprint(), apb_item.sprint()))
+            end
+            if (!rsp_ok) begin
+                rsp_fail_cnt++;
+                `uvm_error("SB_MISMATCH", $sformatf("AHB Request Mismatch!\nEXP: %s\nACT: %s", ahb_expect.sprint(), ahb_item.sprint()))
+            end 
+    
             if (req_ok && rsp_ok) match_count++;
             else error_count++;
             
@@ -55,7 +66,7 @@ class bridge_comparator extends uvm_component;
             item.PWRITE!== exp.PWRITE ||
             item.PSTRB!== exp.PSTRB ||
             item.PPROT!== exp.PPROT ||
-            (exp.PWRITE===1'b1) && (item.PRDATA!== exp.PRDATA))
+            (exp.PWRITE===1'b1) && (item.PWDATA!== exp.PWDATA))
             return 0;
         return 1;
     endfunction

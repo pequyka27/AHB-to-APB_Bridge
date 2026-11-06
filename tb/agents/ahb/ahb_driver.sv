@@ -53,8 +53,8 @@ class ahb_driver extends uvm_driver #(ahb_seq_item);
 
     task drive_item (ahb_seq_item addr_item);
         if (addr_item!=null) begin
-            vif.drv_cb.HSEL<= 1'b1;
-            vif.drv_cb.HTRANS<= AHB_NONSEQ;
+            vif.drv_cb.HSEL<= addr_item.HSEL;
+            vif.drv_cb.HTRANS<= addr_item.HTRANS;
             vif.drv_cb.HPROT<= addr_item.HPROT;
             vif.drv_cb.HWRITE<= addr_item.HWRITE;
             vif.drv_cb.HADDR<= addr_item.HADDR;

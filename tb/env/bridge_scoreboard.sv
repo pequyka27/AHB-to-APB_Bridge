@@ -7,8 +7,11 @@ class bridge_scoreboard extends uvm_scoreboard;
     bridge_predictor predictor;
     bridge_comparator comparator;
 
-    int req_fail_cnt, rsp_fail_cnt;
-    int match_count, error_count;
+    uvm_event ev_item_done;
+
+    int unsigned ahb_item_cnt, apb_item_cnt;
+    int unsigned req_fail_cnt, rsp_fail_cnt;
+    int unsigned match_count, error_count;
 
     function new (string name= "bridge_scoreboard", uvm_component parent= null);
         super.new(name, parent);
@@ -20,7 +23,9 @@ class bridge_scoreboard extends uvm_scoreboard;
         apb_export= new("apb_export", this);
         ahb_export= new("ahb_export", this);
 
-        predictor= bridge_predictor::type_id::create("predictor", this);
+        uvm_event_pool::get_global("ev_item_done");
+
+        predictor= bridge_predictor::type_id::create("predictor");
         comparator= bridge_comparator::type_id::create("comparator", this);
     endfunction
 
@@ -31,6 +36,22 @@ class bridge_scoreboard extends uvm_scoreboard;
         ahb_export.connect(comparator.ahb_fifo.analysis_export);
 
         comparator.predictor= predictor;
+    endfunction
+
+    virtual function void check_phase(uvm_phase phase);
+        super.check_phase(phase);
+
+        ahb_item_cnt= comparator.ahb_item_cnt;
+        apb_item_cnt= comparator.apb_item_cnt;
+        
+        if (comparator.ahb_fifo.is_empty()==0 || comparator.apb_fifo.is_empty()==0)
+            `uvm_error("SB_LEFTOVER", $sformatf("Data being leftover! AHB FIFO: %0d, APB FIFO: %0d", comparator.ahb_fifo.used(), comparator.apb_fifo.used()))
+        else begin
+            if (ahb_item_cnt>0 && ahb_item_cnt==apb_item_cnt) 
+                ev_item_done.trigger(ahb_item_cnt);
+        end
+        
+        
     endfunction
 
     virtual function void report_phase (uvm_phase phase);

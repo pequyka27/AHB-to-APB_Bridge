@@ -3,6 +3,7 @@
 
 class ahb_seq_item extends uvm_sequence_item;
     `uvm_object_utils(ahb_seq_item)
+    rand logic                  HSEL;
     rand logic  [ADDRWIDTH-1:0] HADDR;    // Address
     rand logic  [1:0]           HTRANS;   // Transfer control
     rand logic  [2:0]           HSIZE;    // Transfer size
@@ -12,9 +13,6 @@ class ahb_seq_item extends uvm_sequence_item;
     
     logic       [31:0]          HRDATA;   // Read data output
     logic                       HRESP;    // Device response    
-
-    constraint c_legal_size {HSIZE inside {[0:2]};}
-    constraint c_aligned_addr {HADDR%(1<<HSIZE) == 0;}
 
     function new (string name= "ahb_seq_item");
         super.new(name);
@@ -27,6 +25,7 @@ class ahb_seq_item extends uvm_sequence_item;
         if (!$cast(rhs_,rhs))
             `uvm_fatal("COPY","Cannot cast to ahb_seq_item")
 
+        this.HSEL= rhs_.HSEL;
         this.HADDR= rhs_.HADDR;
         this.HTRANS= rhs_.HTRANS;
         this.HSIZE= rhs_.HSIZE;
@@ -44,6 +43,7 @@ class ahb_seq_item extends uvm_sequence_item;
             return 1'b0;
 
         return (super.do_compare(rhs, comparer) &&
+                this.HSEL=== rhs_.HSEL &&
                 this.HADDR=== rhs_.HADDR &&
                 this.HTRANS=== rhs_.HTRANS &&
                 this.HSIZE=== rhs_.HSIZE &&

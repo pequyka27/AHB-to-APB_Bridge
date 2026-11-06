@@ -6,7 +6,9 @@ package apb_agent_pkg;
     typedef virtual apb_if #(ADDRWIDTH) apb_vif_t;
 
     `include "apb_seq_item.sv"
-    `include "apb_sequence.sv"
+
+    `include "seq/apb_base_seq.sv"
+
     `include "apb_sequencer.sv"
     `include "apb_driver.sv"
     `include "apb_monitor.sv"

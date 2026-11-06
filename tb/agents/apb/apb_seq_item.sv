@@ -18,8 +18,6 @@ class apb_seq_item extends uvm_sequence_item;
     logic               [31:0]          PWDATA;   // APB write data
     logic                               PSEL;     // APB Select
 
-    constraint c_delay {DELAY inside {[0:5]};}
-
     function new (string name= "apb_seq_item");
         super.new(name);
     endfunction
