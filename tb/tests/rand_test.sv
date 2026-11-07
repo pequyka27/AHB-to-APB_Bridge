@@ -4,7 +4,7 @@
 class rand_test extends base_test;
     `uvm_component_utils(rand_test)
 
-    rand_vseq vseq;
+    base_vseq vseq;
 
     function new (string name= "rand_test", uvm_component parent= null);
         super.new(name, parent);
@@ -13,7 +13,7 @@ class rand_test extends base_test;
     virtual function void build_phase(uvm_phase phase);
         super.build_phase(phase);
 
-        vseq= rand_vseq::type_id::create("vseq");
+        vseq= base_vseq::type_id::create("vseq");
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
@@ -21,6 +21,8 @@ class rand_test extends base_test;
 
         vseq.hsqr= env.ahb.sqr;
         vseq.psqr= env.apb.sqr;
+        vseq.comparator = env.sb.comparator;
+        vseq.ahb_vif = env.ahb.drv.vif;
     endfunction
 
     task run_phase(uvm_phase phase);

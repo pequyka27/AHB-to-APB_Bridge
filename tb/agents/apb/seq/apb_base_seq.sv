@@ -9,7 +9,7 @@ class apb_base_seq extends uvm_sequence #(apb_seq_item);
 
     constraint c_error_rate {
         error_rate inside {[0:100]};
-        soft error_rate== 0.2;
+        soft error_rate== 10;
         }
     constraint c_wait_cycle {
         min_wait>=0;

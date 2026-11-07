@@ -13,6 +13,18 @@ class ahb_base_seq extends uvm_sequence #(ahb_seq_item);
     rand int unsigned trans_valid_rate; //seq or non_seq rate
     rand int unsigned select_rate;
 
+    bit use_prot_bias;
+    bit force_addr=0;
+    bit force_wdata;
+    bit [ADDRWIDTH-1:0] start_addr;
+    bit [31:0] rdata;
+    int unsigned valid_item_count;
+
+    virtual task pre_start();
+        super.pre_start();
+        valid_item_count = 0;
+    endtask
+
     constraint defautl_mode {
         wt_rate inside {[0:100]};
         trans_valid_rate inside {[0:100]};
@@ -37,30 +49,40 @@ class ahb_base_seq extends uvm_sequence #(ahb_seq_item);
         end
     endtask
 
-    virtual function void randomize_item(ahb_seq_item item);
-        bit use_prot_bias;
-
+    function void randomize_item(ahb_seq_item item);
         if (!std::randomize(use_prot_bias) with {use_prot_bias dist {1'b1:=80, 1'b0:=20};})
             `uvm_fatal("RAND","Prot bias randomization failed");
 
         if (!item.randomize() with {
-            if (size_mode==RAND) 
+            if (size_mode==RAND) {
                 HSIZE inside {3'b000, 3'b001, 3'b010};
+            } 
             else
                 HSIZE== size_mode;
 
-            if (force_aligned)
+            if (force_aligned) {
                 HADDR%(1<<HSIZE)== 0;
+            }
+
+            if (force_addr) {
+                HADDR== start_addr;
+            }
 
             HWRITE dist {1'b1:= wt_rate, 1'b0:= (100-wt_rate)};
             
-            if (use_prot_bias)
+            if (use_prot_bias) {
                 HPROT== prot_bias;
-            else
+            } 
+            else {
                 HPROT!=prot_bias;
-            
+            }
+
             HTRANS dist {[AHB_IDLE:AHB_BUSY]:/ (100-trans_valid_rate), [AHB_NONSEQ:AHB_SEQ]:/ trans_valid_rate};
             HSEL dist {1'b1:= select_rate, 1'b0:= (100-select_rate)};
+
+            if (force_wdata) {
+                HWDATA == local::rdata;
+            }
             
         })
             `uvm_fatal("RAND","AHB item randomization failed");
@@ -73,6 +95,8 @@ class ahb_base_seq extends uvm_sequence #(ahb_seq_item);
         start_item(item);
         randomize_item(item);
         finish_item(item);
+        if (item.HSEL === 1'b1 && item.HTRANS[1] === 1'b1)
+            valid_item_count++;
     endtask
 endclass
 

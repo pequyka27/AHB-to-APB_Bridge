@@ -2,7 +2,7 @@ class bridge_predictor extends uvm_object;
     `uvm_object_utils(bridge_predictor);
 
     function new(string name= "bridge_predictor");
-        super.new(name, parent);
+        super.new(name);
     endfunction
 
     function apb_seq_item predict_apb_req(ahb_seq_item item);

@@ -12,6 +12,27 @@ class bridge_comparator extends uvm_component;
     bit req_ok, rsp_ok;
     int req_fail_cnt, rsp_fail_cnt;
     int match_count, error_count;
+    uvm_event ev_item_done;
+    int unsigned expected_count, batch_start_count;
+    bit expected_count_set;
+
+    function void start_batch();
+        batch_start_count= match_count+error_count;
+        expected_count_set= 0;
+        ev_item_done.reset();
+    endfunction
+
+    function void check_done();
+        if (expected_count_set &&
+            match_count+error_count == expected_count)
+            ev_item_done.trigger();
+    endfunction
+
+    function void set_expected_count(int unsigned count);
+        expected_count = batch_start_count+count;
+        expected_count_set= 1;
+        check_done();
+    endfunction
 
     function new(string name= "bridge_comparator", uvm_component parent= null);
         super.new(name, parent);
@@ -19,6 +40,7 @@ class bridge_comparator extends uvm_component;
 
     virtual function void build_phase(uvm_phase phase);
         super.build_phase(phase);
+        ev_item_done = uvm_event_pool::get_global("ev_item_done");
 
         apb_fifo= new("apb_fifo", this);
         ahb_fifo= new("ahb_fifo", this);
@@ -57,7 +79,8 @@ class bridge_comparator extends uvm_component;
     
             if (req_ok && rsp_ok) match_count++;
             else error_count++;
-            
+
+            check_done();
         end
     endtask
 
