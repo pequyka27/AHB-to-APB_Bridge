@@ -7,17 +7,15 @@ class apb_base_seq extends uvm_sequence #(apb_seq_item);
     rand int unsigned error_rate;
     rand int unsigned min_wait, max_wait;
 
-    constraint c_error_rate {
+    constraint c_default {
         error_rate inside {[0:100]};
-        soft error_rate== 10;
-        }
-    constraint c_wait_cycle {
-        min_wait>=0;
-        max_wait>=min_wait;
-        soft min_wait== 0;
-        soft max_wait== 3;
-        }
+        min_wait >= 0;
+        max_wait >= min_wait;
 
+        soft error_rate == 0;
+        soft min_wait   == 0;
+        soft max_wait   == 3;
+    }
 
     function new (string name= "apb_base_seq");
         super.new(name);

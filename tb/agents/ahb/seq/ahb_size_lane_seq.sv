@@ -15,7 +15,7 @@ class ahb_size_lane_seq extends ahb_base_seq;
         super.new(name);
     endfunction
 
-    virtual task body();
+    virtual task generate_items();
         int unsigned lane_idx;
         force_addr= 1;
         

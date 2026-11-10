@@ -15,7 +15,7 @@ class ahb_rd_wt_seq extends ahb_base_seq;
         super.new(name);
     endfunction
 
-    virtual task body();
+    virtual task generate_items();
         bit [7:0] rd_wt_stream;
 
         rd_wt_stream = 8'b1100_1100;

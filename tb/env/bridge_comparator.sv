@@ -1,38 +1,21 @@
+`ifndef BRIDGE_COMPARATOR_SV
+`define BRIDGE_COMPARATOR_SV
+
 class bridge_comparator extends uvm_component;
-    `uvm_component_utils(bridge_comparator);
+    `uvm_component_utils(bridge_comparator)
 
-    uvm_tlm_analysis_fifo #(apb_seq_item) apb_fifo;
-    uvm_tlm_analysis_fifo #(ahb_seq_item) ahb_fifo;
+    uvm_tlm_analysis_fifo #(apb_seq_item) act_apb_req;
+    uvm_tlm_analysis_fifo #(ahb_seq_item) act_ahb_rsp;
 
-    ahb_seq_item ahb_expect, ahb_item;
-    apb_seq_item apb_expect, apb_item;
-    bridge_predictor predictor;
+    uvm_tlm_analysis_fifo #(ahb_seq_item) exp_ahb_rsp;
+    uvm_tlm_analysis_fifo #(apb_seq_item) exp_apb_req;
 
-    int ahb_item_cnt, apb_item_cnt;
+    ahb_seq_item act_ahb, exp_ahb;
+    apb_seq_item act_apb, exp_apb;
+
     bit req_ok, rsp_ok;
-    int req_fail_cnt, rsp_fail_cnt;
-    int match_count, error_count;
-    uvm_event ev_item_done;
-    int unsigned expected_count, batch_start_count;
-    bit expected_count_set;
-
-    function void start_batch();
-        batch_start_count= match_count+error_count;
-        expected_count_set= 0;
-        ev_item_done.reset();
-    endfunction
-
-    function void check_done();
-        if (expected_count_set &&
-            match_count+error_count == expected_count)
-            ev_item_done.trigger();
-    endfunction
-
-    function void set_expected_count(int unsigned count);
-        expected_count = batch_start_count+count;
-        expected_count_set= 1;
-        check_done();
-    endfunction
+    int unsigned req_fail_cnt, rsp_fail_cnt;
+    int unsigned match_cnt, error_cnt;
 
     function new(string name= "bridge_comparator", uvm_component parent= null);
         super.new(name, parent);
@@ -40,65 +23,61 @@ class bridge_comparator extends uvm_component;
 
     virtual function void build_phase(uvm_phase phase);
         super.build_phase(phase);
-        ev_item_done = uvm_event_pool::get_global("ev_item_done");
 
-        apb_fifo= new("apb_fifo", this);
-        ahb_fifo= new("ahb_fifo", this);
+        act_apb_req= new("act_apb_req", this);
+        act_ahb_rsp= new("act_ahb_rsp", this);
 
-        apb_item_cnt=0;
-        ahb_item_cnt=0;
+        exp_ahb_rsp= new("exp_ahb_rsp", this);
+        exp_apb_req= new("exp_apb_req", this);
+
         req_fail_cnt=0;
         rsp_fail_cnt=0;
-        match_count=0;
-        error_count=0;
+        match_cnt=0; 
+        error_cnt=0;
     endfunction
 
     task run_phase(uvm_phase phase);
         super.run_phase(phase);
 
         forever begin
-            ahb_fifo.get(ahb_item);
-            ahb_item_cnt++;
-            apb_fifo.get(apb_item);
-            apb_item_cnt++;
+            act_apb_req.get(act_apb);
+            exp_apb_req.get(exp_apb);
+            req_ok= _check_apb_req(act_apb, exp_apb);
 
-            apb_expect= predictor.predict_apb_req(ahb_item);
-            ahb_expect= predictor.predict_ahb_rsp(apb_item);
-
-            req_ok= _check_apb_req(apb_item, apb_expect);
-            rsp_ok= _check_ahb_rsp(ahb_item, ahb_expect);
-
-            if (!req_ok) begin
-                req_fail_cnt++;
-                `uvm_error("SB_MISMATCH", $sformatf("APB Request Mismatch!\nEXP: %s\nACT: %s", apb_expect.sprint(), apb_item.sprint()))
-            end
-            if (!rsp_ok) begin
-                rsp_fail_cnt++;
-                `uvm_error("SB_MISMATCH", $sformatf("AHB Request Mismatch!\nEXP: %s\nACT: %s", ahb_expect.sprint(), ahb_item.sprint()))
-            end 
+            act_ahb_rsp.get(act_ahb);
+            exp_ahb_rsp.get(exp_ahb);
+            rsp_ok= _check_ahb_rsp(act_ahb, exp_ahb);
     
-            if (req_ok && rsp_ok) match_count++;
-            else error_count++;
-
-            check_done();
+            if (req_ok && rsp_ok) match_cnt++;
+            else error_cnt++;
         end
     endtask
 
-    function bit _check_apb_req(apb_seq_item item, apb_seq_item exp);
-        if (item.PADDR!== exp.PADDR ||
-            item.PWRITE!== exp.PWRITE ||
-            item.PSTRB!== exp.PSTRB ||
-            item.PPROT!== exp.PPROT ||
-            (exp.PWRITE===1'b1) && (item.PWDATA!== exp.PWDATA))
-            return 0;
+    function bit _check_apb_req(apb_seq_item actual, apb_seq_item exp);
+        if (actual.PADDR!== exp.PADDR ||
+            actual.PWRITE!== exp.PWRITE ||
+            actual.PSTRB!== exp.PSTRB ||
+            actual.PPROT!== exp.PPROT ||
+            (exp.PWRITE===1'b1) && (actual.PWDATA!== exp.PWDATA))
+            begin
+                req_fail_cnt++;
+                `uvm_error("SB_MISMATCH", $sformatf("APB Request Mismatch!\nEXP: %s\nACT: %s", exp.sprint(), actual.sprint()))
+                return 0;
+            end
         return 1;
     endfunction
 
-    function bit _check_ahb_rsp(ahb_seq_item item, ahb_seq_item exp);
-        if (item.HRESP!== exp.HRESP ||
-            item.HWRITE===1'b0 && exp.HRESP===1'b0 && item.HRDATA!== exp.HRDATA)
-            return 0;
+    function bit _check_ahb_rsp(ahb_seq_item actual, ahb_seq_item exp);
+        if (actual.HRESP!== exp.HRESP ||
+            actual.HWRITE===1'b0 && exp.HRESP===1'b0 && actual.HRDATA!== exp.HRDATA)
+            begin
+                rsp_fail_cnt++;
+                `uvm_error("SB_MISMATCH", $sformatf("AHB Request Mismatch!\nEXP: %s\nACT: %s", exp.sprint(), actual.sprint()))
+                return 0;
+            end
         return 1;
     endfunction
 
 endclass
+
+`endif

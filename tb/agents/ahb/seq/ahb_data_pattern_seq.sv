@@ -17,7 +17,7 @@ class ahb_data_pattern_seq extends ahb_base_seq;
         super.new(name);
     endfunction
 
-    virtual task body();
+    virtual task generate_items();
         force_wdata = 1;
 
         for (int i=0; i<num_item; i++) begin

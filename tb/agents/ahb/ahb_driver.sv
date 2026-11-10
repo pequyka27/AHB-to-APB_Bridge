@@ -1,9 +1,8 @@
 `ifndef AHB_DRIVER_SV
 `define AHB_DRIVER_SV
 
-
 class ahb_driver extends uvm_driver #(ahb_seq_item);
-    `uvm_component_utils(ahb_driver);
+    `uvm_component_utils(ahb_driver)
 
     ahb_vif_t vif;
     ahb_seq_item addr_item;
@@ -33,11 +32,24 @@ class ahb_driver extends uvm_driver #(ahb_seq_item);
                 begin
                     @(vif.drv_cb);
 
+                    if (data_item!=null && data_item.HWRITE) begin
+                        vif.drv_cb.HWDATA<= data_item.HWDATA;
+                    end 
+
                     if (vif.drv_cb.HREADY===1'b1) begin
+                        if (data_item!=null) begin
+                            ahb_seq_item rsp;
+                            $cast(rsp, data_item.clone());
+                            rsp.set_id_info(data_item);
+                            rsp.HRDATA= vif.drv_cb.HRDATA;
+                            rsp.HRESP= vif.drv_cb.HRESP;
+                            seq_item_port.put_response(rsp);
+                            data_item= null;
+                        end
+
                         seq_item_port.try_next_item(addr_item);
 
                         drive_item(addr_item);
-                        
                     end
                 end
                 begin
@@ -60,21 +72,14 @@ class ahb_driver extends uvm_driver #(ahb_seq_item);
             vif.drv_cb.HADDR<= addr_item.HADDR;
             vif.drv_cb.HSIZE<= addr_item.HSIZE;
 
-            if (data_item!=null && data_item.HWRITE) begin
-                vif.drv_cb.HWDATA<= data_item.HWDATA;
-            end 
-
             data_item= addr_item;
             this.addr_item= null;
 
             seq_item_port.item_done();
             received_cnt++;
         end else begin
+            vif.drv_cb.HSEL<= 1'b0;
             vif.drv_cb.HTRANS<= AHB_IDLE; 
-            
-            if (data_item!=null && data_item.HWRITE) begin
-                vif.drv_cb.HWDATA<= data_item.HWDATA;
-            end 
         end
     endtask
 

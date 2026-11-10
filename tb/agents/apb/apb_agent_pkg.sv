@@ -8,6 +8,7 @@ package apb_agent_pkg;
     `include "apb_seq_item.sv"
 
     `include "seq/apb_base_seq.sv"
+    `include "seq/apb_child_seqs.sv"
 
     `include "apb_sequencer.sv"
     `include "apb_driver.sv"

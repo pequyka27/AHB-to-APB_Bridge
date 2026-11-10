@@ -12,5 +12,13 @@ package bridge_test_pkg;
 
     `include "base_test.sv"
     `include "rand_test.sv"
+    `include "size_lane_test.sv"
+    `include "rd_wt_test.sv"
+    `include "data_pattern_test.sv"
+    `include "prot_test.sv"
+    `include "zero_wait_test.sv"
+    `include "heavy_wait_test.sv"
+    `include "error_test.sv"
+    `include "invalid_trans_test.sv"
 
 endpackage

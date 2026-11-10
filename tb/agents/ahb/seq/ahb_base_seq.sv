@@ -20,12 +20,8 @@ class ahb_base_seq extends uvm_sequence #(ahb_seq_item);
     bit [31:0] rdata;
     int unsigned valid_item_count;
 
-    virtual task pre_start();
-        super.pre_start();
-        valid_item_count = 0;
-    endtask
-
-    constraint defautl_mode {
+    constraint c_default {
+        num_item inside {[0:200]};
         wt_rate inside {[0:100]};
         trans_valid_rate inside {[0:100]};
         select_rate inside {[0:100]};
@@ -43,10 +39,39 @@ class ahb_base_seq extends uvm_sequence #(ahb_seq_item);
         super.new(name);
     endfunction
 
+    virtual task pre_start();
+        super.pre_start();
+        valid_item_count = 0;
+        set_response_queue_depth(-1);
+    endtask
+
     virtual task body();
+        fork
+            generate_items();
+            begin
+                for (int i=0; i<num_item; i++) begin
+                    uvm_sequence_item rsp;
+                    get_response(rsp);
+                end
+            end
+        join
+    endtask
+
+    virtual task generate_items();    
         for (int i=0; i<num_item; i++) begin
             send_one_item();
         end
+    endtask
+
+    task send_one_item();
+        ahb_seq_item item;
+        item= ahb_seq_item::type_id::create("item");
+
+        start_item(item);
+        randomize_item(item);
+        finish_item(item);
+        if (item.HSEL === 1'b1 && item.HTRANS[1] === 1'b1)
+            valid_item_count++;
     endtask
 
     function void randomize_item(ahb_seq_item item);
@@ -87,17 +112,7 @@ class ahb_base_seq extends uvm_sequence #(ahb_seq_item);
         })
             `uvm_fatal("RAND","AHB item randomization failed");
     endfunction
-
-    task send_one_item();
-        ahb_seq_item item;
-        item= ahb_seq_item::type_id::create("item");
-
-        start_item(item);
-        randomize_item(item);
-        finish_item(item);
-        if (item.HSEL === 1'b1 && item.HTRANS[1] === 1'b1)
-            valid_item_count++;
-    endtask
+    
 endclass
 
 `endif
