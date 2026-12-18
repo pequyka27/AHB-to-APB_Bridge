@@ -18,8 +18,8 @@ UVM 1.2 verification environment for the Arm CMSDK `cmsdk_ahb_to_apb` AHB-Lite t
 
 | Metric | Result |
 | :--- | :--- |
-| Completed / Matched Transactions | **132 / 132** (`0` failures) |
-| AHB Functional Coverage (`ahb_cov`) | **99.22%** |
+| Completed / Matched Transactions | **3,829 / 3,829** (`0` failures) |
+| AHB Functional Coverage (`ahb_cov`) | **100.00%** |
 | APB Functional Coverage (`apb_cov`) | **100.00%** |
 | UVM Warnings / Errors / Fatals | **0 / 0 / 0** |
 

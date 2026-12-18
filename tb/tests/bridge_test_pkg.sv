@@ -9,7 +9,7 @@ package bridge_test_pkg;
     import bridge_env_pkg::*;
     import bridge_seq_pkg::*;
 
-    localparam TIMEOUT = 1ms;
+    localparam TIMEOUT = 10ms;
 
     `include "uvm_macros.svh"
 

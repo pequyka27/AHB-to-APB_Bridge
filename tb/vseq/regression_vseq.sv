@@ -9,7 +9,7 @@ class regression_vseq extends base_vseq;
     endfunction
 
     virtual task body();
-        ahb_base_seq h_err_nowait, h_err_wait, h_rand;
+        ahb_base_seq h_zero_wait, h_heavy_wait, h_err_nowait, h_err_wait, h_rand;
 
         `uvm_info(get_type_name(), "Running full regression sequence...", UVM_MEDIUM)
 
@@ -21,23 +21,30 @@ class regression_vseq extends base_vseq;
         run_pair(ahb_high_invalid_trans_seq::type_id::create("h_inv"), apb_no_err_seq::type_id::create("p_inv"));
 
         // 2. Zero-Wait & Heavy-Wait
-        run_pair(ahb_base_seq::type_id::create("h_zero_wait"), apb_zero_wait_seq::type_id::create("p_zero_wait"));
-        run_pair(ahb_base_seq::type_id::create("h_heavy_wait"), apb_heavy_wait_seq::type_id::create("p_heavy_wait"));
+        h_zero_wait = ahb_base_seq::type_id::create("h_zero_wait");
+        if (!h_zero_wait.randomize() with { num_item == 300; })
+            `uvm_fatal("RAND", {"Randomization failed in ", get_full_name()});
+        run_pair_pre_rand(h_zero_wait, apb_zero_wait_seq::type_id::create("p_zero_wait"));
+
+        h_heavy_wait = ahb_base_seq::type_id::create("h_heavy_wait");
+        if (!h_heavy_wait.randomize() with { num_item == 300; })
+            `uvm_fatal("RAND", {"Randomization failed in ", get_full_name()});
+        run_pair_pre_rand(h_heavy_wait, apb_heavy_wait_seq::type_id::create("p_heavy_wait"));
 
         // 3. Error responses (no-wait and with-wait)
         h_err_nowait = ahb_base_seq::type_id::create("h_err_nowait");
-        if (!h_err_nowait.randomize() with { num_item == 20; })
+        if (!h_err_nowait.randomize() with { num_item == 300; })
             `uvm_fatal("RAND", {"Randomization failed in ", get_full_name()});
         run_pair_pre_rand(h_err_nowait, apb_err_no_wait_seq::type_id::create("p_err_nowait"));
 
         h_err_wait = ahb_base_seq::type_id::create("h_err_wait");
-        if (!h_err_wait.randomize() with { num_item == 40; })
+        if (!h_err_wait.randomize() with { num_item == 300; })
             `uvm_fatal("RAND", {"Randomization failed in ", get_full_name()});
         run_pair_pre_rand(h_err_wait, apb_err_with_wait_seq::type_id::create("p_err_wait"));
 
-        // 4. Constrained-random burst
+        // 4. Constrained-random stress burst
         h_rand = ahb_base_seq::type_id::create("h_rand");
-        if (!h_rand.randomize() with { num_item == 200; })
+        if (!h_rand.randomize() with { num_item == 2500; })
             `uvm_fatal("RAND", {"Randomization failed in ", get_full_name()});
         run_pair_pre_rand(h_rand, apb_no_err_seq::type_id::create("p_rand"));
     endtask

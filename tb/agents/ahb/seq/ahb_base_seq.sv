@@ -21,7 +21,7 @@ class ahb_base_seq extends uvm_sequence #(ahb_seq_item);
     int unsigned valid_item_count;
 
     constraint c_default {
-        num_item inside {[0:200]};
+        num_item inside {[0:5000]};
         wt_rate inside {[0:100]};
         trans_valid_rate inside {[0:100]};
         select_rate inside {[0:100]};
@@ -102,8 +102,19 @@ class ahb_base_seq extends uvm_sequence #(ahb_seq_item);
                 HPROT!=prot_bias;
             }
 
-            HTRANS dist {[AHB_IDLE:AHB_BUSY]:/ (100-trans_valid_rate), [AHB_NONSEQ:AHB_SEQ]:/ trans_valid_rate};
-            HSEL dist {1'b1:= select_rate, 1'b0:= (100-select_rate)};
+            if (trans_valid_rate == 100)
+                HTRANS inside {AHB_NONSEQ, AHB_SEQ};
+            else if (trans_valid_rate == 0)
+                HTRANS inside {AHB_IDLE, AHB_BUSY};
+            else
+                HTRANS dist {[AHB_IDLE:AHB_BUSY]:/ (100-trans_valid_rate), [AHB_NONSEQ:AHB_SEQ]:/ trans_valid_rate};
+
+            if (select_rate == 100)
+                HSEL == 1'b1;
+            else if (select_rate == 0)
+                HSEL == 1'b0;
+            else
+                HSEL dist {1'b1:= select_rate, 1'b0:= (100-select_rate)};
 
             if (force_wdata) {
                 HWDATA == rdata;
