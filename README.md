@@ -64,10 +64,14 @@ Static lint check (`slang`):
 slang -f .vscode/slang.f tb/top/tb_top.sv
 ```
 
-## Documentation
+## Bug Injection (`8 / 8` Caught)
 
-- [Test & Coverage Checklist](docs/verif_checklist.md)
-- [Test Plan](docs/test-plan.md)
-- [Coverage Plan](docs/coverage-plan.md)
-- [Assertion Plan](docs/assertion-plan.md)
-- [RTL Setup](docs/rtl-setup.md)
+Enable any fault-injection macro in `tb/top/tb_top.sv` via `xvlog -d <MACRO>`:
+`BUG_INJ_PWDATA_FLIP`, `BUG_INJ_HRDATA_FLIP`, `BUG_INJ_PADDR_OFFSET`, `BUG_INJ_PSTRB_MASK`, `BUG_INJ_PPROT_SWAP`, `BUG_INJ_PWRITE_INV`, `BUG_INJ_HRESP_MASK`, `BUG_INJ_HRDATA_X`.
+
+```bat
+cd sim
+xvlog -sv -L uvm -d BUG_INJ_HRESP_MASK -f filelist.f
+xelab tb_top -debug typical -s top_sim -L uvm
+xsim top_sim -testplusarg "UVM_TESTNAME=error_test" -sv_seed 1 -runall
+```
