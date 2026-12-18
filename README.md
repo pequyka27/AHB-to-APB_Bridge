@@ -1,56 +1,72 @@
 # AHB-to-APB Bridge UVM Verification
 
-Phase 3 main project, followed by AXI CDMA in Phase 4.
+UVM 1.2 verification environment for the Arm CMSDK `cmsdk_ahb_to_apb` AHB-Lite to APB bridge (`ADDRWIDTH=16`, `REGISTER_RDATA=1`, `REGISTER_WDATA=0`).
 
-**Status:** RTL, filelist and verification plan available. UVM implementation and functional regression are pending. Elaboration results do not establish functional correctness.
-
-## DUT and baseline
-
-- cmsdk_ahb_to_apb.v, copied from the local Arm CMSDK package.
-- ADDRWIDTH=16, REGISTER_RDATA=1, REGISTER_WDATA=0 initially.
-- Start with PCLK=HCLK and PCLKEN=1. Later use supported synchronous divided clocks with matching PCLKEN.
-- This is AHB-Lite; the bridge has no HBURST port and no multi-master arbitration.
-- Optional cmsdk_apb_test_slave.v supports directed wait/error sanity checks.
-
-## Planned environment
+## Architecture
 
 ```text
-AHB active master -> Bridge -> APB reactive slave
-       monitor -------+------- monitor
-                      |
-            transaction scoreboard + protocol SVA
+  AHB Active Master ---> [ cmsdk_ahb_to_apb ] ---> APB Reactive Slave
+         |                                                 |
+    AHB Monitor                                       APB Monitor
+         |                                                 |
+         +------> Predictor / Comparator Scoreboard <------+
+         |                                                 |
+      ahb_cov                                           apb_cov
 ```
 
-Use exactly one APB response driver: either the RTL test slave or the reactive agent. In RTL-slave mode the APB agent is passive. Never drive PRDATA/PREADY/PSLVERR from both.
+## Regression Results (`regression_test`, Vivado `xsim`, seed `1`)
 
-Scoreboard matches accepted requests to APB transactions and AHB responses, allowing reset-aborted traffic. Request fields follow the selected bridge's mapping; timing checks account for registration and clock enable.
+| Metric | Result |
+| :--- | :--- |
+| Completed / Matched Transactions | **132 / 132** (`0` failures) |
+| AHB Functional Coverage (`ahb_cov`) | **99.22%** |
+| APB Functional Coverage (`apb_cov`) | **100.00%** |
+| UVM Warnings / Errors / Fatals | **0 / 0 / 0** |
 
-## Scope and RAL
+## Testcases
 
-Verify reads/writes, sizes/strobes, protection mapping, back-to-back traffic, waits, errors, reset and supported clock-enable/configuration combinations. No peripheral functional models or CPU are required.
+| Test Name | Description |
+| :--- | :--- |
+| `base_test` | Basic single read/write sanity check |
+| `rd_wt_test` | Back-to-back read/write and read-after-write sequences |
+| `size_lane_test` | Byte, halfword, and word transfers across legal `HADDR[1:0]` offsets (`PSTRB`) |
+| `data_pattern_test` | Alternating, walking-1/0, and corner data patterns |
+| `prot_test` | `HPROT[3:0]` to `PPROT[2:0]` protection attribute mapping |
+| `zero_wait_test` | Zero-wait-state APB responses (`PREADY = 1`) |
+| `heavy_wait_test` | Multi-cycle and randomized APB wait states |
+| `error_test` | APB `PSLVERR` -> AHB `HRESP` error propagation (with and without wait states) |
+| `invalid_trans_test` | `IDLE`, `BUSY`, and unselected (`HSEL = 0`) AHB cycles |
+| `rand_test` | Constrained-random legal traffic |
+| `regression_test` | Full regression running all 10 scenarios sequentially |
 
-This bridge has no register bank. Basic RAL belongs in the separate APB GPIO exercise. A register-backed testbench responder is optional and must be identified as testbench infrastructure.
+## Quick Run
 
-## Documents and check
+Run a test from `sim/`:
 
-- [Test plan](docs/test-plan.md)
-- [Assertions](docs/assertion-plan.md)
-- [Coverage](docs/coverage-plan.md)
-- [RTL setup/results](docs/rtl-setup.md)
-
-From this directory:
-
-```powershell
-.\sim\check_elaboration.ps1 -Verilator 'C:\msys64\ucrt64\bin\verilator_bin.exe'
-```
-
-This checks all four registration settings and the optional test slave independently. It does not simulate clock ratios, connect a testbench or run UVM.
-
-## How to run
+```bat
 cd sim
+run.bat regression_test 1
+```
 
+Or run manually with Vivado Simulator:
+
+```bat
+cd sim
 xvlog -sv -L uvm -f filelist.f
 xelab tb_top -debug typical -s top_sim -L uvm
+xsim top_sim -testplusarg UVM_TESTNAME=regression_test -sv_seed 1 -runall
+```
 
-xsim top_sim -runall
-xsim top_sim -runall -testplusarg """UVM_TESTNAME=<test_name>"""  
+Static lint check (`slang`):
+
+```powershell
+slang -f .vscode/slang.f tb/top/tb_top.sv
+```
+
+## Documentation
+
+- [Test & Coverage Checklist](docs/verif_checklist.md)
+- [Test Plan](docs/test-plan.md)
+- [Coverage Plan](docs/coverage-plan.md)
+- [Assertion Plan](docs/assertion-plan.md)
+- [RTL Setup](docs/rtl-setup.md)

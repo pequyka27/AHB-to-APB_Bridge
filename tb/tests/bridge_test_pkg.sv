@@ -1,3 +1,6 @@
+`ifndef BRIDGE_TEST_PKG_SV
+`define BRIDGE_TEST_PKG_SV
+
 package bridge_test_pkg;
     import uvm_pkg::*;
     import bridge_config_pkg::*;
@@ -20,5 +23,8 @@ package bridge_test_pkg;
     `include "heavy_wait_test.sv"
     `include "error_test.sv"
     `include "invalid_trans_test.sv"
+    `include "regression_test.sv"
 
 endpackage
+
+`endif

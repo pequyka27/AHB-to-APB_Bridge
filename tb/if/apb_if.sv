@@ -1,3 +1,6 @@
+`ifndef APB_IF_SV
+`define APB_IF_SV
+
 interface apb_if #(parameter int ADDRWIDTH = 16) (input HCLK, HRESETn);
   logic                 PCLKEN;   // APB clock enable signal
                                         // APB Output
@@ -34,3 +37,5 @@ interface apb_if #(parameter int ADDRWIDTH = 16) (input HCLK, HRESETn);
   modport MONITOR (clocking mon_cb, input HRESETn);
 
 endinterface //apb_if
+
+`endif

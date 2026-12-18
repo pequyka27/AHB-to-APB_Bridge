@@ -1,3 +1,6 @@
+`ifndef AHB_IF_SV
+`define AHB_IF_SV
+
 interface ahb_if #(parameter int ADDRWIDTH = 16) (input HCLK, HRESETn);
   logic                 HSEL;     // Device select
   logic [ADDRWIDTH-1:0] HADDR;    // Address
@@ -29,3 +32,5 @@ interface ahb_if #(parameter int ADDRWIDTH = 16) (input HCLK, HRESETn);
   modport MONITOR (clocking mon_cb, input HRESETn);
 
 endinterface //ahb_if
+
+`endif

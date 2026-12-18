@@ -1,3 +1,6 @@
+`ifndef APB_NO_ERR_SEQ_SV
+`define APB_NO_ERR_SEQ_SV
+
 class apb_no_err_seq extends apb_base_seq;
     `uvm_component_utils(apb_no_err_seq)
 
@@ -12,3 +15,4 @@ class apb_no_err_seq extends apb_base_seq;
 
 endclass
 
+`endif

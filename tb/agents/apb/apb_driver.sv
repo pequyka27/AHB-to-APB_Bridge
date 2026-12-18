@@ -19,8 +19,9 @@ class apb_driver extends uvm_driver #(apb_seq_item);
 
         received_cnt=0;
 
-        if (!uvm_config_db #(apb_vif_t)::get(this, "", "apb_if", vif))
-            `uvm_fatal("VIF", "APB interface not found");        
+        if (!uvm_config_db #(apb_vif_t)::get(this, "", "apb_if", vif)) begin
+            `uvm_fatal("VIF", "APB interface not found")  
+        end
     endfunction
 
     task run_phase (uvm_phase phase);

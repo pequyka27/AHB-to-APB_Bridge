@@ -1,3 +1,6 @@
+`ifndef APB_AGENT_PKG_SV
+`define APB_AGENT_PKG_SV
+
 package apb_agent_pkg;
     import uvm_pkg::*;
     import bridge_config_pkg::*;
@@ -16,3 +19,5 @@ package apb_agent_pkg;
     `include "apb_agent.sv"
     
 endpackage
+
+`endif

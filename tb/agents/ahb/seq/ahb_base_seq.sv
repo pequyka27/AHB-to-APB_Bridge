@@ -106,7 +106,7 @@ class ahb_base_seq extends uvm_sequence #(ahb_seq_item);
             HSEL dist {1'b1:= select_rate, 1'b0:= (100-select_rate)};
 
             if (force_wdata) {
-                HWDATA == local::rdata;
+                HWDATA == rdata;
             }
             
         })

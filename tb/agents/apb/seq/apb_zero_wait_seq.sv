@@ -1,3 +1,6 @@
+`ifndef APB_ZERO_WAIT_SEQ_SV
+`define APB_ZERO_WAIT_SEQ_SV
+
 class apb_zero_wait_seq extends apb_base_seq;
     `uvm_component_utils(apb_zero_wait_seq)
 
@@ -13,3 +16,4 @@ class apb_zero_wait_seq extends apb_base_seq;
 
 endclass
 
+`endif

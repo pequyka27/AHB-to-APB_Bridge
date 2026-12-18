@@ -1,3 +1,6 @@
+`ifndef APB_ERR_NO_WAIT_SEQ_SV
+`define APB_ERR_NO_WAIT_SEQ_SV
+
 class apb_err_no_wait_seq extends apb_base_seq;
     `uvm_component_utils(apb_err_no_wait_seq)
 
@@ -13,3 +16,4 @@ class apb_err_no_wait_seq extends apb_base_seq;
 
 endclass
 
+`endif

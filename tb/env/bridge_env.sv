@@ -8,6 +8,9 @@ class bridge_env extends uvm_env;
 
     ahb_agent ahb;
     apb_agent apb;
+
+    ahb_cov hcov;
+    apb_cov pcov;
     bridge_scoreboard sb;
 
     function new (string name= "bridge_env", uvm_component parent= null);
@@ -31,13 +34,17 @@ class bridge_env extends uvm_env;
 
         ahb= ahb_agent::type_id::create("ahb",this);
         apb= apb_agent::type_id::create("apb",this);     
+
+        hcov = ahb_cov::type_id::create("hcov", this);
+        pcov = apb_cov::type_id::create("pcov", this);
         sb= bridge_scoreboard::type_id::create("sb", this);  
-        
     endfunction
 
     virtual function void connect_phase (uvm_phase phase);
         super.connect_phase (phase);
 
+        ahb.port.connect(hcov.analysis_export);
+        apb.port.connect(pcov.analysis_export);
         ahb.port.connect(sb.ahb_in);
         apb.port.connect(sb.apb_in);
     endfunction

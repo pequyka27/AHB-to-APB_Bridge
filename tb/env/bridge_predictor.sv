@@ -49,7 +49,7 @@ class bridge_predictor extends uvm_component;
         exp.PWDATA= item.HWDATA;
         exp.PPROT= {~item.HPROT[0],1'b0,item.HPROT[1]};
         
-        exp_apb_port.write(exp);
+        exp_apb_port.write  (exp);
     endfunction
 
     function void write_apb(apb_seq_item item);

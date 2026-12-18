@@ -23,9 +23,19 @@ class apb_monitor extends uvm_monitor;
     endfunction
 
     task run_phase(uvm_phase phase);
+        int unsigned wait_cnt;
         forever begin 
+            wait_cnt = 0;
             do begin
                 @(vif.mon_cb);
+                if (vif.HRESETn !== 1'b1) begin
+                    wait_cnt = 0;
+                end else if (vif.mon_cb.PCLKEN  === 1'b1 &&
+                             vif.mon_cb.PSEL    === 1'b1 &&
+                             vif.mon_cb.PENABLE === 1'b1 &&
+                             vif.mon_cb.PREADY  !== 1'b1) begin
+                    wait_cnt++;
+                end
             end while (!(vif.HRESETn===1'b1 &&
                          vif.mon_cb.PCLKEN===1'b1 &&
                          vif.mon_cb.PSEL===1'b1 &&
@@ -40,6 +50,7 @@ class apb_monitor extends uvm_monitor;
             item.PSTRB= vif.mon_cb.PSTRB;
             item.PPROT= vif.mon_cb.PPROT;
             item.PSLVERR= vif.mon_cb.PSLVERR;
+            item.DELAY= wait_cnt;
 
             if (vif.mon_cb.PWRITE) 
                 item.PWDATA= vif.mon_cb.PWDATA;

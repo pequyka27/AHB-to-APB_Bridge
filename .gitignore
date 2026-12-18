@@ -2,6 +2,7 @@
 /work/
 /sim/build/
 /sim/xsim.dir/
+/sim/xsim.covdb/
 *.log
 *.jou
 *.pb
