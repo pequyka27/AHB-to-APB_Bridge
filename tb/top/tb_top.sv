@@ -54,6 +54,38 @@ cmsdk_ahb_to_apb #(
     .PSLVERR(pif.PSLVERR)
 );
 
+`ifdef BUG_INJ_PWDATA_FLIP
+    initial force dut.PWDATA = ((REGISTER_WDATA) ? dut.rwdata_reg : hif.HWDATA) ^ 32'h1;
+`endif
+
+`ifdef BUG_INJ_HRDATA_FLIP
+    initial force dut.HRDATA = ((REGISTER_RDATA) ? dut.rwdata_reg : pif.PRDATA) ^ 32'h1;
+`endif
+
+`ifdef BUG_INJ_PADDR_OFFSET
+    initial force dut.PADDR = {dut.addr_reg, 2'b01};
+`endif
+
+`ifdef BUG_INJ_HRESP_MASK
+    initial force dut.HRESP = 1'b0;
+`endif
+
+`ifdef BUG_INJ_PSTRB_MASK
+    initial force dut.PSTRB[0] = 1'b0;
+`endif
+
+`ifdef BUG_INJ_PPROT_SWAP
+    initial force dut.PPROT = {dut.pprot_reg[0], 1'b1, dut.pprot_reg[1]};
+`endif
+
+`ifdef BUG_INJ_PWRITE_INV
+    initial force dut.PWRITE = ~dut.wr_reg;
+`endif
+
+`ifdef BUG_INJ_HRDATA_X
+    initial force dut.HRDATA = 32'hx;
+`endif
+
 initial begin
     forever begin
         #5 HCLK=~HCLK;
